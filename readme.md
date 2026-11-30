@@ -72,7 +72,7 @@ end
 Это особенно актуально для классов-перечислений (enums), таких, как [AttackOrigin](reference.md#attackorigin) или [GameMode](reference.md#gamemode). Объекты
 таких классов всегда постоянны и хранятся как их статические поля.
 
-Пример использования:
+Примеры использования:
 
 ```lua
 if server.gameMode ~= GameMode.GEM_GRAB then
@@ -80,7 +80,7 @@ if server.gameMode ~= GameMode.GEM_GRAB then
 end
 ```
 
-```
+```lua
 local character = server.objectManager:getObject(1000000)
 GamePlayUtil.killCharacter(character)
 ```
