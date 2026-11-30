@@ -95,6 +95,9 @@ declare extern type ClientInfo with
     function getAttackTeam(self): number
 end
 
+declare extern type GamePlayUtil with
+end
+
 declare extern type LogicGameObject with
     --- Уникальный Object ID этого объекта.
     id: number
@@ -460,6 +463,13 @@ declare Server: {}
 declare GameObjectManager: {}
 
 declare ClientInfo: {}
+
+declare GamePlayUtil: {
+    --- Позволяет гарантированно убить персонажа.
+    killCharacter: (character: LogicCharacter?) -> (),
+    --- Выпускает снаряд из начальной точки (startX, startY) в конечную точку (endX, endY). Является единственным верным способом запускать снаряды. Возвращает созданный объект LogicProjectile.
+    shootProjectile: (startX: number, startY: number, ownerCharacter: LogicCharacter?, attackerObject: LogicGameObject?, data: ProjectileData?, endX: number, endY: number, damage: number, ultiEnergy: number, slowdown: number, server: Server?, origin: AttackOrigin) -> LogicProjectile
+}
 
 declare LogicGameObject: {}
 
