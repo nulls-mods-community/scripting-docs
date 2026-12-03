@@ -195,7 +195,7 @@ character.takingDamageListeners:add(callbackImpl)
 | 15  | locations.csv                                     | [LocationData](reference.md#locationdata)         |
 | 16  | characters.csv                                    | [CharacterData](reference.md#characterdata)       |
 | 17  | area_effects_skin.csv, area_effects_logic.csv     | [AreaEffectData](reference.md#areaeffectdata)     |
-| 18  | items.csv                                         | [ItemData](reference.md#itemdata)                 |
+| 18  | itemы_skin.csv, items_logic.csv                   | [ItemData](reference.md#itemdata)                 |
 | 20  | skills.csv                                        | [SkillData](reference.md#skilldata)               |
 | 23  | cards.csv                                         |                                                   |
 | 27  | tiles.csv                                         | [TileData](reference.md#tiledata)                 |

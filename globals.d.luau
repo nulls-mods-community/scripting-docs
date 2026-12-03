@@ -30,6 +30,11 @@ type event2 = (action: "scheduleTasks", data: {tasks: { Task }, target_index: nu
 --- Глобальный экземпляр класса Server.
 declare server: Server
 
+--- Глобальная таблица с пользовательскими параметрами скрипта.
+declare scriptParams: {
+    [string]: string | number | boolean
+}
+
 --- Ищет табличные данные (Data) по типу таблицы и имени.
 declare lookup: <T>(subtype: number, name: string) -> (T & Data)
 
