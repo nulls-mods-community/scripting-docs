@@ -89,12 +89,37 @@ declare extern type ClientInfo with
     emoteUsedTick: number
     --- …
     isOverchargeActive: boolean
+    --- Счетчик возрождений игрока.
+    respawnsCount: number
     --- …
     accessory: Accessory?
+    --- Выбранные игроком способности. Не могут быть изменены в бою.
+    heroUpgrades: HeroUpgrades?
     --- Возвращает текущий SkinData для этого игрока.
     function getSkinData(self): SkinData?
     --- Возвращает эффективный номер команды игрока. Если игрок находится под контролем Виллоу, значение будет равно номеру команды этой Виллоу. В остальных случаях будет равно полю <i>team</i>.
     function getAttackTeam(self): number
+    --- Создает тактильный отклик на клиенте. Как пример: в игре используется при нанесении или получении урона.
+    function setHapticFeedback(self, strength: number, tick: number): ()
+end
+
+declare extern type HeroUpgrades with
+    --- CardData звездной силы персонажа.
+    starPowerData: CardData?
+    --- CardData гаджета персонажа.
+    gadgetData: CardData?
+    --- CardData гиперзаряда персонажа.
+    overchargeData: CardData?
+    --- CardData мутации персонажа.
+    mutationData: CardData?
+    --- CardData баффи гаджета.
+    buddyGadgetData: CardData?
+    --- CardData баффи звездной силы.
+    buddyStarPowerData: CardData?
+    --- CardData баффи гиперзаряда.
+    buddyOverchargeData: CardData?
+    --- Уровень персонажа. Считается с единицы.
+    brawlerLevel: number
 end
 
 declare extern type GamePlayUtil with
@@ -123,6 +148,8 @@ declare extern type LogicGameObject with
     function setPosition(self, x: number, y: number, z: number): ()
     --- Возвращает #false, если объект был уничтожен или убит. В ином случае вернет #true.
     function isAlive(self): boolean
+    --- Возвращает размер этого объекта. Актуально только для LogicCharacter и LogicAreaEffect.
+    function getCollisionRadius(self): number
     --- Позволяет узнать тип этого объекта: #0 = LogicCharacter, #1 = LogicProjectile, #2 = LogicAreaEffect, #3 = LogicItem.
     function getType(self): number
     --- …
@@ -151,7 +178,7 @@ declare extern type LogicCharacter extends LogicGameObject with
     hitPoints: number
     --- Максимальное количество здоровья.
     maxHitPoints: number
-    --- Тип персонажа.
+    --- Тип персонажа. Определяет его поведение и возможности.
     type: CharacterType
     --- Управляется ли персонаж ботом?
     isBot: boolean
@@ -195,6 +222,10 @@ declare extern type LogicCharacter extends LogicGameObject with
     function moveTo(self, x: number, y: number, hasCustomSpeed: boolean, customSpeed: number, isNw: boolean, useTeleports: boolean): ()
     --- Возвращает #true, если игрок не может управлять своим персонажем в данный момент.
     function isPlayerControlRemoved(self): boolean
+    --- Возвращает #true, если персонаж не может атаковать из-за способности Отиса (Silence).
+    function isSilenced(self): boolean
+    --- Возвращает #true, если персонаж находится в коконе Чарли.
+    function isNestedInCocoon(self): boolean
     --- Возвращает #true, если персонаж находится в движении.
     function isInMovement(self): boolean
     --- Возвращает скилл основной атаки персонажа.
@@ -213,6 +244,8 @@ declare extern type LogicCharacter extends LogicGameObject with
     function changeCharacter(self, data: CharacterData?): LogicCharacter?
     --- Позволяет подменить скин конкретного персонажа. Не влияет на скин игрока в целом. Рекомендуется вызывать одновременно (в тот же тик) со спавном или сменой персонажа.
     function overrideSkin(self, data: SkinData?): ()
+    --- Позволяет подменить тип конкретного персонажа. Рекомендуется вызывать до добавления персонажа в GameObjectManager.
+    function overrideType(self, type: CharacterType): ()
     --- Увеличивает максимальное количество здоровья у персонажа. Если второй аргумент равен #true, то также увеличивает на 1 количество банок в ШД.
     function increaseMaxHitPoints(self, value: number, powerUps: boolean): ()
     --- Телепортирует персонажа в указанную точку. Можно задать эффекты, которые появятся в исходной точке и точке назначения. Эти эффекты будут использовать заданный урон.
@@ -221,6 +254,10 @@ declare extern type LogicCharacter extends LogicGameObject with
     function spawnCirclingAreaEffect(self, damageBonus: number, data: AreaEffectData?, origin: AttackOrigin, applyOwnerBuffs: boolean, followOwner: boolean): LogicAreaEffect?
     --- Позволяет получить первого питомца этого персонажа, если таковой присутствует. Иначе вернет #nil.
     function getPet(self, movingOnly: boolean, standingOnly: boolean): LogicCharacter?
+    --- Возвращает #true, если персонаж сейчас удерживает атаку. Актуально только для Джанет, Хенка, Наджии, и подобных.
+    function hasHoldAim(self): boolean
+    --- Возвращает угол направления удерживаемой атаки. Актуально только когда getHoldAim() = #true.
+    function getHoldAimAngle(self): number
     --- Сбрасывает таймер восстановления здоровья.
     function blockHealthRegen(self): ()
     --- Накладывает статус-эффект персонажу. Конкретное поведение эффекта определяется его StatusEffectData. Аргументы srcIndex, srcTeam, attacker позволяют определить от лица какого персонажа (и игрока) будет происходить действие (например, нанесение урона), если это применимо к этому эффекту. Может вернуть #nil, если (1) эффект не может быть наложен, либо (2) если такой эффект уже наложен, при этом Stackable = FALSE и Refreshable = FALSE.
@@ -235,6 +272,10 @@ declare extern type LogicCharacter extends LogicGameObject with
     function gainShield(self, ticks: number, value: number): ()
     --- Отталкивает персонажа от указанной точки. Сила (strength) определяет расстояние отталкивания.
     function push(self, pushX: number, pushY: number, strength: number, canFly: boolean, a7: boolean, a8: boolean, a9: boolean, skipCCImmunity: boolean, a11: boolean, a12: boolean, a13: boolean, useFixedDistance: boolean, stunTicks: number, speedModifier: number, sourceIndex: number): ()
+    --- Заставляет игрока повернуть голову и ноги. Позволяет указать направление (angle) и тик окончания эффекта (tick).
+    function setFixedAngle(self, angle: number, tick: number): ()
+    --- Позволяет перенести персонажа в заданное измерение.
+    function setRealm(self, dimension: number): ()
 end
 
 declare extern type Skill with
@@ -310,6 +351,10 @@ declare extern type LogicProjectile extends LogicGameObject with
 end
 
 declare extern type LogicAreaEffect extends LogicGameObject with
+    --- Тик начала действия эффекта.
+    effectStartTick: number
+    --- Тик окончания действия эффекта.
+    effectEndTick: number
     --- …
     ownerCharacter: LogicCharacter?
     --- …
@@ -318,6 +363,8 @@ declare extern type LogicAreaEffect extends LogicGameObject with
     damage: number
     --- Количество супера, которое будет заряжаться у игрока при каждом нанесения урона.
     ultiEnergy: number
+    --- Список подписок на событие окончания действия этой зоны с эффектом.
+    destroyListeners: List<BasicEventListener>
     --- …
     function setSource(self, index: number, team: number, ownerCharacter: LogicCharacter?, origin: AttackOrigin): ()
     --- Проверяет, находится ли игровой объект внутри зоны действия эффекта.
@@ -367,6 +414,10 @@ declare extern type TileMap with
     function setDynamicTile(self, data: TileData?, x: number, y: number, ownerCharacter: LogicCharacter?): ()
     --- Возвращает тайл по тайловым (клеточным) координатам. Возвращает #nil, если задана точка вне карты.
     function getTile(self, x: number, y: number): Tile?
+    --- Поведение аналогично getTile(). Принимает абсолютные координаты.
+    function getTileAbsolutePos(self, absX: number, absY: number): Tile?
+    --- Проверяет нет ли препятствий на заданном отрезке. Принимает абсолютные координаты.
+    function isLineOfSightClear(self, fromX: number, fromY: number, toX: number, toY: number, indestructibleOnly: boolean, waterOnly: boolean, nwSkip: boolean, dynamicSkip: boolean): boolean
 end
 
 declare extern type Tile with
@@ -430,6 +481,9 @@ end
 declare extern type SkillData extends Data with
 end
 
+declare extern type CardData extends Data with
+end
+
 declare extern type LocationData extends Data with
 end
 
@@ -469,6 +523,8 @@ declare Server: {}
 declare GameObjectManager: {}
 
 declare ClientInfo: {}
+
+declare HeroUpgrades: {}
 
 declare GamePlayUtil: {
     --- Позволяет гарантированно убить персонажа.
@@ -610,6 +666,8 @@ declare AreaEffectData: {}
 declare TileData: {}
 
 declare SkillData: {}
+
+declare CardData: {}
 
 declare LocationData: {}
 
