@@ -45,7 +45,7 @@ NB Scripting — это технология, позволяющая созда�
 clientInfo.ultiCharge = math.min(server.tick, clientInfo.maxUltiCharge)
 ```
 
-Имейте в виду, что если поле помечено как readonly, то попытка его изменить не выбросит ошибку. Но и значение изменено не будет.
+Имейте в виду, что некоторые помечены как readonly и при попытке записать значение такого поля будет выброшена ошибка.
 
 Вы можете вызывать доступные методы с помощью оператора двоеточия:
 
@@ -197,7 +197,7 @@ character.takingDamageListeners:add(callbackImpl)
 | 17  | area_effects_skin.csv, area_effects_logic.csv     | [AreaEffectData](reference.md#areaeffectdata)     |
 | 18  | itemы_skin.csv, items_logic.csv                   | [ItemData](reference.md#itemdata)                 |
 | 20  | skills.csv                                        | [SkillData](reference.md#skilldata)               |
-| 23  | cards.csv                                         |                                                   |
+| 23  | cards.csv                                         | [CardData](reference.md#carddata)                 |
 | 27  | tiles.csv                                         | [TileData](reference.md#tiledata)                 |
 | 29  | skins.csv                                         | [SkinData](reference.md#skindata)                 |
 | 50  | accessories.csv                                   | [AccessoryData](reference.md#accessorydata)       |
