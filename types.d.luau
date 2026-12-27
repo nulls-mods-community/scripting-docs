@@ -533,7 +533,10 @@ declare GamePlayUtil: {
     shootProjectile: (startX: number, startY: number, ownerCharacter: LogicCharacter?, attackerObject: LogicGameObject?, data: ProjectileData?, endX: number, endY: number, damage: number, ultiEnergy: number, slowdown: number, server: Server?, origin: AttackOrigin) -> LogicProjectile
 }
 
-declare LogicGameObject: {}
+declare LogicGameObject: {
+    --- Создает игровой объект по его Data.
+    createByData: (data: Data?) -> LogicGameObject?
+}
 
 declare Traits: {}
 

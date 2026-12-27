@@ -97,7 +97,7 @@ GamePlayUtil.killCharacter(character)
 | Название       | Тип                                     | Применение                                                                               |
 |----------------|-----------------------------------------|------------------------------------------------------------------------------------------|
 | lookup         | (subtype: number, name: string) ⇒ Data  | Позволяет получить объект Data по его типу и названию.                                   |
-| createObject   | (data: Data) ⇒ LogicGameObject          | Позволяет создать новый экземпляр LogicGameObject для конкретного Data.                  |
+| createObject   | (data: Data) ⇒ LogicGameObject          | **Deprecated**. Эквивалентен вызову статического метода LogicGameObject.createByData().  |
 | createCallback | (class: string, arg: function) ⇒ Object | Позволяет преобразовать Lua-функцию в Java-объект. Используется для подписки на события. |
 | log            | (params: string...) ⇒ void              | Печатает сообщение в отладочные журналы и в чат дружеской комнаты, если применимо.       |
 | event          | (action: string, data: table) ⇒ void    | Отправляет событие на клиент.                                                            |
