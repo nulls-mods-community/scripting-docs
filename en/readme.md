@@ -43,7 +43,7 @@ You can get and set fields just as you would with a regular Lua table:
 clientInfo.ultiCharge = math.min(server.tick, clientInfo.maxUltiCharge)
 ```
 
-Keep in mind that if a field is marked as readonly, attempting to modify it will not throw an error, but the value will not be changed either.
+Keep in mind that some fields are marked as readonly, and attempting to write a value to such a field will throw an error.
 
 You can call the available methods with a colon operator:
 
@@ -72,7 +72,7 @@ This table is not a class, but it stores a **copy** of its static fields and met
 That is especially relevant for enums, such as [AttackOrigin](reference.md#attackorigin) or [GameMode](reference.md#gamemode). Objects of these classes are
 always constant and are stored as their static fields.
 
-Usage example:
+Usage examples:
 
 ```lua
 if server.gameMode ~= GameMode.GEM_GRAB then
@@ -80,19 +80,26 @@ if server.gameMode ~= GameMode.GEM_GRAB then
 end
 ```
 
-Please note: if a class has no accessible static fields or methods, the table will still be created and will be empty.
+```lua
+local character = server.objectManager:getObject(1000000)
+GamePlayUtil.killCharacter(character)
+```
+
+Important: static methods are called with a dot, not a colon.
+
+If a class has no accessible static fields or methods, the table will still be created and will be empty.
 
 ### Helper functions
 
 Our API provides several helper functions. They do not interact directly with the server's Java code, but they allow you to create or access certain objects.
 
-| Name           | Type                                    | Usage                                                                                  |
-|:---------------|:----------------------------------------|:---------------------------------------------------------------------------------------|
-| lookup         | (subtype: number, name: string) ⇒ Data  | Allows you to get a `Data` object by its type and name.                                |
-| createObject   | (data: Data) ⇒ LogicGameObject          | Allows you to create a new `LogicGameObject` instance for a specific `Data`.           |
-| createCallback | (class: string, arg: function) ⇒ Object | Allows you to convert a Lua function into a Java object. Used for event subscriptions. |
-| log            | (params: string...) ⇒ void              | Prints a message to the debug logs and to the friendly room chat, if applicable.       |
-| event          | (action: string, data: table) ⇒ void    | Sends an event to the client.                                                          |
+| Name           | Type                                    | Usage                                                                                     |
+|:---------------|:----------------------------------------|:------------------------------------------------------------------------------------------|
+| lookup         | (subtype: number, name: string) ⇒ Data  | Allows you to get a `Data` object by its type and name.                                   |
+| createObject   | (data: Data) ⇒ LogicGameObject          | **Deprecated**. Equivalent to calling the static method `LogicGameObject.createByData()`. |
+| createCallback | (class: string, arg: function) ⇒ Object | Allows you to convert a Lua function into a Java object. Used for event subscriptions.    |
+| log            | (params: string...) ⇒ void              | Prints a message to the debug logs and to the friendly room chat, if applicable.          |
+| event          | (action: string, data: table) ⇒ void    | Sends an event to the client.                                                             |
 
 These functions are available globally.
 
@@ -188,9 +195,9 @@ In Brawl Stars, the simulation of game logic takes place on the server at a rate
 | 15   | locations.csv                                     | [LocationData](reference.md#locationdata)         |
 | 16   | characters.csv                                    | [CharacterData](reference.md#characterdata)       |
 | 17   | area_effects_skin.csv, area_effects_logic.csv     | [AreaEffectData](reference.md#areaeffectdata)     |
-| 18   | items.csv                                         | [ItemData](reference.md#itemdata)                 |
+| 18   | items_skin.csv, items_logic.csv                   | [ItemData](reference.md#itemdata)                 |
 | 20   | skills.csv                                        | [SkillData](reference.md#skilldata)               |
-| 23   | cards.csv                                         |                                                   |
+| 23   | cards.csv                                         | [CardData](reference.md#carddata)                 |
 | 27   | tiles.csv                                         | [TileData](reference.md#tiledata)                 |
 | 29   | skins.csv                                         | [SkinData](reference.md#skindata)                 |
 | 50   | accessories.csv                                   | [AccessoryData](reference.md#accessorydata)       |
